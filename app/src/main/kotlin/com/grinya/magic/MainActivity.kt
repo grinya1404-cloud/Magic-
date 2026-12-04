@@ -19,6 +19,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import kotlin.random.Random
+import android.content.Intent
+import android.view.animation.DecelerateInterpolator
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,19 +34,26 @@ class MainActivity : AppCompatActivity() {
     private lateinit var field: Battlefield
     private lateinit var combat: CombatDirector
     private lateinit var elementPanel: ElementPanel
+    private lateinit var enemyPanel: ElementPanel
     private lateinit var handController: HandController
     private lateinit var abilityEngine: AbilityEngine
 
     private val aiHandler = Handler(Looper.getMainLooper())
 
-    private var playerLife = 50
-    private var aiLife = 50
+    // private var playerLife = 50
+    private var enemyLife = 30
+    // private var enemyLife = GameSettings.initialLife(this)
+
+    private var playerLife = 30        // было так
+    private var maxLife = 30
 
     private var gameOver = false
     private var playerTurn = true
 
     private var playerJustPlayedCard: CardModel? = null
     private var aiJustPlayedCard: CardModel? = null
+
+    private var actionLocked = false
 
     // Полный журнал игры — открывается кликом по строке лога
     private val logHistory = StringBuilder()
@@ -53,6 +62,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+
+        // Жизни из настроек
+        enemyLife = GameSettings.initialLife(this)
+        playerLife = GameSettings.initialLife(this)
+        maxLife = GameSettings.initialLife(this)
 
         val root = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -79,7 +93,7 @@ class MainActivity : AppCompatActivity() {
             onPlayerHit = { damage -> takeDirectDamage(damage) },
             onEnemyHit = { damage -> dealDirectDamage(damage) },
             onHeal = { isPlayer, amt ->
-                if (isPlayer) playerLife += amt else aiLife += amt
+                if (isPlayer) playerLife += amt else enemyLife += amt
                 updateLifeUI(); checkGameEnd()
             },
             isOver = { gameOver },
@@ -90,12 +104,16 @@ class MainActivity : AppCompatActivity() {
             field,
             powersOf = { isPlayer -> if (isPlayer) elementPanel.raw() else aiPoints },
             onLog = { log(it) },
-            refreshUi = { elementPanel.refresh() },
+            refreshUi = {
+                elementPanel.refresh()
+                syncEnemyPanel()
+                if (::combat.isInitialized) combat.refreshDynamicAttack()
+            },
             changeLife = { isPlayer, delta ->
                 if (isPlayer) {
                     playerLife += delta; updateLifeUI(); checkGameEnd()
                 } else {
-                    aiLife += delta; updateLifeUI(); checkGameEnd()
+                    enemyLife += delta; updateLifeUI(); checkGameEnd()
                 }
             },
             damageCreature = { slot, dmg -> combat.damageAt(slot, dmg) },
@@ -103,17 +121,25 @@ class MainActivity : AppCompatActivity() {
             killCreature = { slot -> combat.killAt(slot) }
         )
 
-        elementPanel = ElementPanel(findViewById(R.id.leftResources), ELEMENTS, 20) { element ->
+        elementPanel = ElementPanel(findViewById(R.id.leftResources), ELEMENTS, 1) { element ->
             elementPanel.highlightSelected(element)
             handController.selectElement(element)
         }
+        GameSettings.dumpAll(this)
+
+        elementPanel.seedFrom(
+            ELEMENTS.associateWith { GameSettings.elementPower(this, it) },
+            1
+        )
+
+        enemyPanel = ElementPanel(findViewById(R.id.rightResources), ELEMENTS, 1) { }
 
         handController = HandController(
             findViewById(R.id.handScroll),
             findViewById(R.id.handPanel),
             findViewById(R.id.dragOverlay),
             field, factory,
-            canDrag = { playerTurn && !gameOver },
+            canDrag = { playerTurn && !gameOver && !actionLocked },
             onDropRequest = { card, view, slotIndex -> tryPlayCard(card, view, slotIndex) },
             onCardInfo = { card -> showCardInfo(card) }
         )
@@ -121,7 +147,9 @@ class MainActivity : AppCompatActivity() {
         val base = CardRepository(resources, packageName).loadAll()
         handCards.addAll(base.map { it.clone() })
         aiHand.addAll(base.map { it.clone() })
-        for (e in ELEMENTS) aiPoints[e] = 20
+        // for (e in ELEMENTS) aiPoints[e] = 20
+        for (e in ELEMENTS) aiPoints[e] = GameSettings.elementPower(this, e)
+        syncEnemyPanel()
 
         handController.setCards(handCards)
         setupSkipButton()
@@ -134,7 +162,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun tryPlayCard(card: CardModel, view: View, slotIndex: Int): Boolean {
         if (!playerTurn || gameOver) return false
-        if (card.type == "spell") return tryCastSpellOn(card, slotIndex)
+        if (card.type == "spell") {
+            return tryCastSpellOn(card, if (slotIndex >= 0) slotIndex else -1)
+        }
 
         // Свои существа — только в свои слоты (0..4)
         if (slotIndex > 4 || !field.isFree(slotIndex)) return false
@@ -163,6 +193,9 @@ class MainActivity : AppCompatActivity() {
         view.setOnTouchListener(null)
         view.setOnLongClickListener { showCardInfo(card); true }
 
+        // Новая карточка уже на поле — обновить её динамическую атаку
+        combat.refreshDynamicAttack()
+
         // Срабатывание способностей «при входе»
         abilityEngine.onEnter(slotIndex, true)
 
@@ -170,29 +203,31 @@ class MainActivity : AppCompatActivity() {
         log("Вы выложили «${card.name}»")
         endPlayerTurn()
         return true
+
     }
 
     private fun tryCastSpellOn(card: CardModel, slotIndex: Int): Boolean {
-        val target = field.cardAt(slotIndex)
-        if (target != null && !abilityEngine.canTarget(card, slotIndex)) {
-            log("«${card.name}» не действует на отдельную цель")
-            return false // карта вернётся в руку, сила не тратится
-        }
+        // slotIndex = -1 означает «уронили куда угодно на стол»
+        val target = if (slotIndex >= 0) field.cardAt(slotIndex) else null
+        val targeted = target != null && abilityEngine.canTarget(card, slotIndex)
+
         val available = elementPanel.get(card.element)
         if (available < card.cost) {
             log("Не хватает очков стихии ${card.element}: нужно ${card.cost}, есть $available")
             return false
         }
         elementPanel.spend(card.element, card.cost)
+        combat.refreshDynamicAttack()
         handController.removeFromHand(card)
         log("Вы произносите «${card.name}»")
-        if (target != null) abilityEngine.castSpellTargeted(card, true, slotIndex)
+
+        if (targeted) abilityEngine.castSpellTargeted(card, true, slotIndex)
         else abilityEngine.castSpell(card, true)
+
         updateLifeUI()
         checkGameEnd()
-        // Заклинание завершает ход так же, как существо и «Пропустить»
         playerJustPlayedCard = null
-        endPlayerTurn()
+        showSpellFlash(card) { endPlayerTurn() }
         return true
     }
 
@@ -203,6 +238,7 @@ class MainActivity : AppCompatActivity() {
         combat.resolve(true, playerJustPlayedCard) {
             playerJustPlayedCard = null
             elementPanel.regenAll()
+            combat.refreshDynamicAttack()
             log("Реген: +1 ко всем стихиям")
             logPowers()
             if (!gameOver) {
@@ -220,7 +256,22 @@ class MainActivity : AppCompatActivity() {
         val creatures = affordable.filter { it.type == "creature" }
         val spells = affordable.filter { it.type == "spell" }
 
-        var played = false
+        fun finishTurn() {
+            abilityEngine.onTurnEnd(false, aiJustPlayedCard)
+            combat.resolve(false, aiJustPlayedCard) {
+                aiJustPlayedCard = null
+                for (e in ELEMENTS) {
+                    aiPoints[e] = (aiPoints[e] ?: 0) + 1
+                }
+                syncEnemyPanel()
+                log("Реген ИИ: +1 ко всем стихиям")
+                logPowers()
+                if (!gameOver) {
+                    playerTurn = true
+                    log("—— Ваш ход ——")
+                }
+            }
+        }
 
         // Существо — если есть куда и есть что; в одном случае из четырёх
         // ИИ отдаёт ход заклинанию, чтобы не копить магию мёртвым грузом
@@ -229,19 +280,23 @@ class MainActivity : AppCompatActivity() {
 
         if (preferSpell && spells.isNotEmpty()) {
             val card = spells[Random.nextInt(spells.size)]
-            if (aiCastSpell(card)) {
+            if (aiCastSpell(card) { finishTurn() }) {
                 // Сила и карта списываются только после успешного каста
                 aiPoints[card.element] = (aiPoints[card.element] ?: 0) - card.cost
+                syncEnemyPanel()
                 aiHand.remove(card)
-                played = true
+                // Ход завершит finishTurn — он вызовется после витрины
+                return
             }
+            // Каст не удался — падаем вниз, к существам
         }
 
-        if (!played && creatures.isNotEmpty() && freeSlots.isNotEmpty()) {
+        if (creatures.isNotEmpty() && freeSlots.isNotEmpty()) {
             val card = creatures[Random.nextInt(creatures.size)]
             val slotIndex = freeSlots[Random.nextInt(freeSlots.size)]
 
             aiPoints[card.element] = (aiPoints[card.element] ?: 0) - card.cost
+            syncEnemyPanel()
             aiHand.remove(card)
             aiJustPlayedCard = card
 
@@ -252,41 +307,25 @@ class MainActivity : AppCompatActivity() {
             abilityEngine.onEnter(slotIndex, false)
 
             log("Противник выложил «${card.name}»")
-
-        } else if (!played) {
+        } else {
             log("Противник пропустил ход")
         }
 
-        abilityEngine.onTurnEnd(false, aiJustPlayedCard)
-        combat.resolve(false, aiJustPlayedCard) {
-            aiJustPlayedCard = null
-            for (e in ELEMENTS) {
-                aiPoints[e] = (aiPoints[e] ?: 0) + 1
-            }
-            log("Реген ИИ: +1 ко всем стихиям")
-            logPowers()
-            if (!gameOver) {
-                playerTurn = true
-                log("—— Ваш ход ——")
-            }
-        }
+        finishTurn()
     }
 
     // Каст заклинания ИИ. true — заклинание сработало, силу и карту можно списывать
-    private fun aiCastSpell(card: CardModel): Boolean {
+    private fun aiCastSpell(card: CardModel, onDone: () -> Unit): Boolean {
         val tokens = card.effect.split(";")
         .map { it.trim().split(":") }
         .filter { it.isNotEmpty() && it[0].isNotEmpty() }
 
-        // Заклинания, которым нужна своя цель
         val targeted = tokens.any { it[0] in setOf(
                 "spell_dmg_enemy_creatures", "spell_dmg_enemy_creatures_dyn",
                 "spell_dmg_enemy_both_dyn", "spell_dmg_all_creatures",
                 "spell_dmg_equal_attack", "spell_kill_maxhp", "spell_meteor"
         ) }
-        // Заклинания, которым нужны свои существа
         val healOwn = tokens.any { it[0] == "spell_heal_owner_creatures" }
-        // Заклинания, которым нужны чужие существа (иначе эффект пустой)
         val needsEnemies = targeted || tokens.any {
             it[0] == "spell_hypnosis" || it[0] == "spell_dmg_enemy_creatures"
         }
@@ -294,32 +333,37 @@ class MainActivity : AppCompatActivity() {
         val enemyCreatures = (0..4).filter { field.cardAt(it) != null }
         val ownCreatures = (5..9).filter { field.cardAt(it) != null }
 
-        if (needsEnemies && enemyCreatures.isEmpty()) return false
+        if (needsEnemies && enemyCreatures.isEmpty()) { onDone(); return false }
 
         if (healOwn && ownCreatures.isNotEmpty()) {
             val target = ownCreatures[Random.nextInt(ownCreatures.size)]
             if (abilityEngine.castSpellTargeted(card, false, target)) {
                 log("Противник применяет «${card.name}»")
+                showSpellFlash(card) { onDone() }
                 return true
             }
+            onDone()
             return false
         }
 
         if (targeted) {
-            // Простой «умный» выбор: цель с наибольшей жизнью
             val target = enemyCreatures.maxByOrNull { field.cardAt(it)?.health ?: 0 }
-            ?: return false
+            ?: run { onDone(); return false }
             if (abilityEngine.castSpellTargeted(card, false, target)) {
                 log("Противник применяет «${card.name}»")
+                showSpellFlash(card) { onDone() }
                 return true
             }
+            onDone()
             return false
         }
 
         if (abilityEngine.castSpell(card, false)) {
             log("Противник применяет «${card.name}»")
+            showSpellFlash(card) { onDone() }
             return true
         }
+        onDone()
         return false
     }
 
@@ -333,7 +377,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dealDirectDamage(damage: Int) {
-        aiLife -= damage
+        enemyLife -= damage
         updateLifeUI()
         shake(R.id.lifeEnemy)
         checkGameEnd()
@@ -341,7 +385,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateLifeUI() {
         findViewById<TextView>(R.id.lifePlayer)?.text = "Life: $playerLife"
-        findViewById<TextView>(R.id.lifeEnemy)?.text = "Life: $aiLife"
+        findViewById<TextView>(R.id.lifeEnemy)?.text = "Life: $enemyLife"
+    }
+
+    /** Зеркалит aiPoints на панель противника. Зывать после каждого изменения сил ИИ. */
+    private fun syncEnemyPanel() {
+        if (!::enemyPanel.isInitialized) return
+        for (e in ELEMENTS) enemyPanel.set(e, aiPoints[e] ?: 0)
+        enemyPanel.refresh()
+        if (::combat.isInitialized) combat.refreshDynamicAttack()
     }
 
     private fun shake(viewId: Int) {
@@ -360,8 +412,8 @@ class MainActivity : AppCompatActivity() {
     private fun checkGameEnd() {
         if (gameOver) return
         when {
-            aiLife <= 0 && playerLife <= 0 -> { gameOver = true; log("Ничья!") }
-            aiLife <= 0 -> { gameOver = true; log("Вы победили!") }
+            enemyLife <= 0 && playerLife <= 0 -> { gameOver = true; log("Ничья!") }
+            enemyLife <= 0 -> { gameOver = true; log("Вы победили!") }
             playerLife <= 0 -> { gameOver = true; log("Вы проиграли!") }
         }
     }
@@ -369,6 +421,7 @@ class MainActivity : AppCompatActivity() {
     // ---------- UI ----------
 
     private fun setupSkipButton() {
+        if (actionLocked) return
         val logPanel = findViewById<android.widget.LinearLayout>(R.id.logPanel)
         val button = Button(this).apply {
             text = "Пропустить"
@@ -454,4 +507,86 @@ class MainActivity : AppCompatActivity() {
         .setPositiveButton("Ок", null)
         .show()
     }
+
+    private fun cardDescription(card: CardModel): String {
+        val elementRu = when (card.element) {
+            "Fire" -> "Огонь"; "Water" -> "Вода"; "Air" -> "Воздух"
+            "Earth" -> "Земля"; else -> "Смерть"
+        }
+        return if (card.type == "spell") {
+            "Заклинание" + (if (card.ability.isNotEmpty()) "\n${card.ability}" else "")
+        } else {
+            card.ability
+        }
+    }
+
+    override fun onBackPressed() {
+        startActivity(Intent(this, MainMenuActivity::class.java))
+        finish() // бой закрываем: вернувшись по «Новой игре», начнём заново
+    }
+
+    private fun showSpellFlash(card: CardModel, onDone: () -> Unit) {
+        val overlay = findViewById<FrameLayout>(R.id.dragOverlay) ?: run { onDone(); return }
+
+        // Обёртка: карта фабрики + плашка с описанием
+        val holder = FrameLayout(this)
+        val cardView = factory.createSlotCard(card)
+        holder.addView(cardView, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+
+        val desc = TextView(this).apply {
+            text = cardDescription(card)
+            setTextColor(0xFFFFFFFF.toInt())
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setPadding(factory.dp(8), factory.dp(4), factory.dp(8), factory.dp(4))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xAA101010.toInt()) // полупрозрачная тёмная плашка
+                cornerRadius = factory.dp(8).toFloat()
+            }
+        }
+        holder.addView(desc, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM
+            ).apply { setMargins(factory.dp(8), 0, factory.dp(8), factory.dp(8)) })
+
+        val lp = FrameLayout.LayoutParams(
+            (overlay.width * 0.45f).toInt().coerceAtLeast(factory.dp(120)),
+            (overlay.height * 0.55f).toInt().coerceAtLeast(factory.dp(160))
+        ).apply { gravity = android.view.Gravity.CENTER }
+        holder.layoutParams = lp
+
+        val dim = View(overlay.context).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            setBackgroundColor(0x66000000)
+            isClickable = true
+        }
+        overlay.addView(dim)
+        overlay.addView(holder)
+
+        actionLocked = true // игра на паузе
+
+        holder.scaleX = 0.6f
+        holder.scaleY = 0.6f
+        holder.alpha = 0f
+        holder.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(250)
+        .setInterpolator(DecelerateInterpolator()).start()
+
+        overlay.postDelayed({
+                holder.animate().alpha(0f).scaleX(1.1f).scaleY(1.1f).setDuration(400)
+                .withEndAction {
+                    overlay.removeView(holder)
+                    overlay.removeView(dim)
+                    actionLocked = false
+                    onDone()
+                }.start()
+            }, 2000)
+    }
+
 }

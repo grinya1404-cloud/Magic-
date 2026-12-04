@@ -79,5 +79,21 @@ class ElementPanel(
         for (e in elements) points[e] = (points[e] ?: 0) + 1
         refresh()
     }
+    /** Прямая установка очков стихии (без логики траты). Для зеркала сил ИИ. */
+    fun set(element: String, value: Int) {
+        points[element] = value
+        refresh()
+    }
+
+    /** Прямая установка всех стихий разом. */
+    fun setAll(values: Map<String, Int>) {
+        values.forEach { (element, value) -> points[element] = value }
+    }
+    /** Заливка стартовых сил из настроек: берёт значение из карты,
+    а для стихий без записи — оставляет default. */
+    fun seedFrom(values: Map<String, Int>, default: Int) {
+        for (e in elements) points[e] = values[e] ?: default
+        refresh()
+    }
 
 }

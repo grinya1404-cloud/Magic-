@@ -63,6 +63,9 @@ class CombatDirector(
         overlay.getLocationOnScreen(oLoc)
 
         val ghost = factory.createSlotCard(attackerCard)
+        if (hasToken(attackerCard.effect, "dynamic_attack")) {
+            factory.updateStatsText(ghost, attackerCard, attackOf(attackerCard, t.playerAttacking))
+        }
         ghost.layoutParams = FrameLayout.LayoutParams(slot.width, slot.height).apply {
             leftMargin = aLoc[0] - oLoc[0]
             topMargin = aLoc[1] - oLoc[1]
@@ -82,10 +85,10 @@ class CombatDirector(
                     return@withEndAction
                 }
                 ghost.animate().translationX(0f).translationY(0f).setDuration(350)
-                    .withEndAction {
-                        finishAttack(attackerView, ghost)
-                        handler.postDelayed({ process(tasks, index + 1, onDone) }, 400)
-                    }.start()
+                .withEndAction {
+                    finishAttack(attackerView, ghost)
+                    handler.postDelayed({ process(tasks, index + 1, onDone) }, 400)
+                }.start()
             }.start()
         }.start()
     }
@@ -100,32 +103,35 @@ class CombatDirector(
     // ===== Модификаторы боя =====
 
     private fun tokens(effect: String): List<List<String>> =
-        effect.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map { it.split(":") }
+    effect.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map { it.split(":") }
 
     private fun hasToken(effect: String, name: String): Boolean =
-        tokens(effect).any { it[0] == name }
+    tokens(effect).any { it[0] == name }
 
     private fun values(effect: String, name: String): List<Int> =
-        tokens(effect).filter { it[0] == name }.mapNotNull { it.getOrNull(1)?.toIntOrNull() }
+    tokens(effect).filter { it[0] == name }.mapNotNull { it.getOrNull(1)?.toIntOrNull() }
 
     private fun creaturesOf(isPlayer: Boolean): List<CardModel> =
-        (if (isPlayer) 0..4 else 5..9).mapNotNull { field.cardAt(it) }
+    (if (isPlayer) 0..4 else 5..9).mapNotNull { field.cardAt(it) }
 
     // Итоговая атака: элементалы бьют силой стихии, Полководец добавляет +%
+    // Публичный расчёт атаки: элементали (dynamic_attack) бьют текущей силой
+    // стихии владельца, аура Полководца применяется к обоим вариантам
+    fun attackOf(card: CardModel, isPlayer: Boolean): Int {
+        var atk = if (hasToken(card.effect, "dynamic_attack"))
+        powersOf(isPlayer)[card.element] ?: 0
+        else card.attack
+        val pct = creaturesOf(isPlayer)
+        .filter { it !== card && hasToken(it.effect, "aura_attack_pct") }
+        .sumOf { values(it.effect, "aura_attack_pct").sum() }
+        if (pct > 0) atk = atk * (100 + pct) / 100
+        return atk
+    }
+
     private fun effectiveAttack(attacker: CardModel, isPlayer: Boolean): Int {
-        var atk = if (hasToken(attacker.effect, "dynamic_attack"))
-            powersOf(isPlayer)[attacker.element] ?: 0
-        else attacker.attack
+        val atk = attackOf(attacker, isPlayer)
         if (hasToken(attacker.effect, "dynamic_attack")) {
             onLog("«${attacker.name}»: атака = сила ${attacker.element} → $atk")
-        }
-        val pct = creaturesOf(isPlayer)
-            .filter { it !== attacker && hasToken(it.effect, "aura_attack_pct") }
-            .sumOf { values(it.effect, "aura_attack_pct").sum() }
-        if (pct > 0) {
-            val before = atk
-            atk = atk * (100 + pct) / 100
-            onLog("Аура атаки: «${attacker.name}» $before +$pct% → $atk")
         }
         return atk
     }
@@ -136,7 +142,7 @@ class CombatDirector(
         var d = dmg
         if (targetIsMage) {
             val pct = creaturesOf(defenderIsPlayer)
-                .sumOf { values(it.effect, "dmg_reduce_owner_pct").sum() }
+            .sumOf { values(it.effect, "dmg_reduce_owner_pct").sum() }
             if (pct > 0) {
                 val before = d
                 d = (d * (100 - pct) / 100).coerceAtLeast(1)
@@ -144,7 +150,7 @@ class CombatDirector(
             }
         }
         val flat = creaturesOf(defenderIsPlayer)
-            .sumOf { values(it.effect, "dmg_reduce_owner_flat").sum() }
+        .sumOf { values(it.effect, "dmg_reduce_owner_flat").sum() }
         if (flat > 0 && d > 1) {
             val before = d
             d = (d - flat).coerceAtLeast(1)
@@ -169,11 +175,11 @@ class CombatDirector(
                 } else {
                     onPlayerHit(dmg); onLog("«${t.attacker.name}» бьёт вас на $dmg")
                 }
-            } else {
-                for (s in enemySlots) {
-                    val target = field.cardAt(s) ?: continue
-                    dealtTotal += reduceIncoming(atk, !t.playerAttacking, false)
-                    val killed = damageAt(s, atk)
+            }  else {
+                val target = field.cardAt(t.defenderIdx)
+                if (target != null) {
+                    dealtTotal += atk // редукцию делает damageAt
+                    val killed = damageAt(t.defenderIdx, atk)
                     onLog(
                         if (killed) "«${t.attacker.name}» убивает «${target.name}»"
                         else "«${t.attacker.name}» бьёт «${target.name}» на $atk"
@@ -215,7 +221,7 @@ class CombatDirector(
         val card = view.tag as? CardModel ?: return false
         card.health -= reduceIncoming(amount, index < 5, false)
         if (card.health > 0) {
-            factory.updateStatsText(view, card)
+            updateStats(view, card, index)
             flash(view)
             return false
         }
@@ -230,7 +236,7 @@ class CombatDirector(
         val view = field.cardViewAt(index) ?: return
         val card = view.tag as? CardModel ?: return
         card.health += amount
-        factory.updateStatsText(view, card)
+        updateStats(view, card, index)
     }
 
     fun killAt(index: Int) {
@@ -240,6 +246,24 @@ class CombatDirector(
         val diedName = card.name
         field.killCard(index) { v -> die(v) }
         onCreatureDeath(diedName)
+    }
+
+    // Перерисовать цифры атак у всех элементалей на поле — дергать при изменении сил
+    fun refreshDynamicAttack() {
+        // onLog("Пересчёт атак элементалей")
+        for (i in 0..9) {
+            val view = field.cardViewAt(i) ?: continue
+            val card = view.tag as? CardModel ?: continue
+            if (!hasToken(card.effect, "dynamic_attack")) continue
+            updateStats(view, card, i)
+        }
+    }
+
+    private fun updateStats(view: View, card: CardModel, index: Int) {
+        val atk = if (hasToken(card.effect, "dynamic_attack"))
+        powersOf(index < 5)[card.element] ?: 0
+        else null
+        factory.updateStatsText(view, card, atk)
     }
 
     // Феникс: при смерти, если сила Огня владельца больше порога — выживает
@@ -267,7 +291,7 @@ class CombatDirector(
 
     private fun die(view: View) {
         view.animate().scaleX(1.3f).scaleY(1.3f).alpha(0f).setDuration(300)
-            .withEndAction { (view.parent as? ViewGroup)?.removeView(view) }
-            .start()
+        .withEndAction { (view.parent as? ViewGroup)?.removeView(view) }
+        .start()
     }
 }

@@ -7,39 +7,49 @@ class CardRepository(
     private val resources: Resources,
     private val packageName: String
 ) {
+
     fun loadAll(): List<CardModel> {
-        val result = ArrayList<CardModel>()
+        val list = mutableListOf<CardModel>()
+        val json = readCardsJson() ?: return list
+
         try {
-            val text = resources.openRawResource(R.raw.cards)
-                .bufferedReader().use { it.readText() }
-            val arr = JSONArray(text)
+            val arr = JSONArray(json)
             for (i in 0 until arr.length()) {
-                try {
-                    val o = arr.getJSONObject(i)
-                    result.add(
-                        CardModel(
-                            id = o.getString("id"),
-                            name = o.getString("name"),
-                            element = o.optString("element", "Fire"),
-                            level = o.optInt("level", 1),
-                            type = o.optString("type", "creature"),
-                            attack = o.optInt("attack", 0),
-                            health = o.optInt("health", 0),
-                            imageRes = resources.getIdentifier(
-                                o.optString("imageRes", ""), "drawable", packageName
-                            ),
-                            ability = o.optString("ability", ""),
-                            effect = o.optString("effect", "")
-                        )
-                    )
-                } catch (e: Exception) {
-                    e.printStackTrace() // битая карта не роняет колоду
+                val o = arr.getJSONObject(i)
+                val card = CardModel().apply {
+                    id = o.optString("id")
+                    name = o.optString("name")
+                    element = o.optString("element")
+                    level = o.optInt("level")
+                    type = o.optString("type")
+                    attack = o.optInt("attack")
+                    health = o.optInt("health")
+                    imageRes = o.optString("imageRes")
+                    effect = o.optString("effect")
+                    ability = o.optString("ability")
+                    cost = level // стоимость карты = её уровень
                 }
+                card.index = i
+                if (card.type == "creature") card.maxHealth = card.health
+                list.add(card)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        android.util.Log.d("Magic", "loadCards: parsed ${result.size} cards")
-        return result
+        return list
+    }
+
+    private fun readCardsJson(): String? {
+        // 1) пробуем res/raw/cards.json
+        val rawId = resources.getIdentifier("cards", "raw", packageName)
+        if (rawId != 0) {
+            return try {
+                resources.openRawResource(rawId).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (e: Exception) { null }
+        }
+        // 2) пробуем assets/cards.json
+        return try {
+            resources.assets.open("cards.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } catch (e: Exception) { null }
     }
 }

@@ -92,8 +92,8 @@ class HandController(
         }
         return -1
     }
-    
-        @SuppressLint("ClickableViewAccessibility")
+
+    @SuppressLint("ClickableViewAccessibility")
     inner class Touch : View.OnTouchListener {
 
         private var activeCard: CardModel? = null
@@ -137,7 +137,7 @@ class HandController(
                             if (dy >= dx) {
                                 // Вертикальный жест — вытягиваем карту
                                 (v.parent as? ViewGroup)
-                                    ?.requestDisallowInterceptTouchEvent(true)
+                                ?.requestDisallowInterceptTouchEvent(true)
                                 startDrag()
                             } else {
                                 // Горизонтальный жест — это прокрутка руки.
@@ -164,12 +164,26 @@ class HandController(
                     val card = activeCard
                     val view = activeView
                     if (dragStarted && card != null && view != null) {
-                        val slotIndex = slotIndexAt(event.rawX, event.rawY)
-                        if (slotIndex >= 0 && onDropRequest(card, view, slotIndex)) {
+                        val slotIndex = if (card.type == "spell") {
+                            if (isOverField(event.rawX, event.rawY))
+                            findCreatureUnderFinger(event.rawX, event.rawY) // цель или -1
+                            else
+                            Int.MIN_VALUE // вообще не над столом
+                        } else {
+                            slotIndexAt(event.rawX, event.rawY)
+                        }
+
+                        val canTry = if (card.type == "spell")
+                        slotIndex != Int.MIN_VALUE // спел пробуем всегда над столом
+                        else
+                        slotIndex >= 0
+
+                        if (canTry && onDropRequest(card, view, slotIndex)) {
                             finishDrag()
                         } else {
                             cancelDrag()
                         }
+
                     }
                     cleanup()
                     return dragStarted
@@ -234,6 +248,33 @@ class HandController(
             return -1
         }
     }
-    
-    
+
+    // Слот с существом под пальцем — любая сторона (0..9), для направленных спелов
+    private fun findCreatureUnderFinger(rawX: Float, rawY: Float): Int {
+        val loc = IntArray(2)
+        for (i in 0..9) {
+            val card = field.cardAt(i) ?: continue
+            val slot = field.slots[i]
+            slot.getLocationOnScreen(loc)
+            if (rawX >= loc[0] && rawX <= loc[0] + slot.width &&
+                rawY >= loc[1] && rawY <= loc[1] + slot.height
+            ) return i
+        }
+        return -1
+    }
+
+    // Находится ли точка вообще над столом
+    private fun isOverField(rawX: Float, rawY: Float): Boolean {
+        val loc = IntArray(2)
+        // Проверяем каждый слот с запасом — покрывает всё поле, включая зазоры между слотами
+        for (i in 0..9) {
+            val slot = field.slots[i]
+            slot.getLocationOnScreen(loc)
+            if (rawX >= loc[0] - slot.width / 2 && rawX <= loc[0] + slot.width * 1.5 &&
+                rawY >= loc[1] - slot.height / 2 && rawY <= loc[1] + slot.height * 1.5
+            ) return true
+        }
+        return false
+    }
+
 }

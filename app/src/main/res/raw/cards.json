@@ -7,7 +7,7 @@
     "type": "creature",
     "attack": 3,
     "health": 8,
-    "imageRes": "",
+    "imageRes": "atlas3:0",
     "effect": "aura_spell_dmg:1",
     "ability": "Увеличивает на 1 все повреждения, наносимые заклинаниями владельца"
   },
@@ -19,7 +19,7 @@
     "type": "creature",
     "attack": 3,
     "health": 9,
-    "imageRes": "",
+    "imageRes": "atlas2:1",
     "effect": "ent_dmg_enemy_if_gt:Air:5:5",
     "ability": "При входе наносит 5 повреждений противнику, если сила Воздуха больше 5"
   },
@@ -31,7 +31,7 @@
     "type": "creature",
     "attack": 2,
     "health": 12,
-    "imageRes": "",
+    "imageRes": "atlas2:10",
     "effect": "turn_plus:Air:1",
     "ability": "+1 к силе Воздуха владельца каждый ход"
   },
@@ -43,7 +43,7 @@
     "type": "creature",
     "attack": 4,
     "health": 12,
-    "imageRes": "",
+    "imageRes": "atlas3:14",
     "effect": "ent_dmg_maxhp_enemy:5",
     "ability": "При входе наносит 5 повреждений вражескому существу с самым большим количеством жизни"
   },
@@ -55,7 +55,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:21",
     "effect": "spell_hypnosis",
     "ability": "2 вражеских существа с самой большой атакой атакуют противника"
   },
@@ -67,7 +67,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas1:22",
     "effect": "spell_dmg_enemy_dyn:Air:5",
     "ability": "Наносит (сила Воздуха+5) повреждений противнику"
   },
@@ -79,7 +79,7 @@
     "type": "creature",
     "attack": 5,
     "health": 18,
-    "imageRes": "",
+    "imageRes": "atlas1:4",
     "effect": "death_resurrect_if_gt:Fire:9",
     "ability": "В момент смерти, если сила Огня владельца больше 9 — возрождается заново"
   },
@@ -91,7 +91,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas2:7",
     "effect": "spell_dmg_enemy_both_dyn:Air:-1",
     "ability": "Наносит (сила Воздуха-1) повреждений противнику и всем его существам"
   },
@@ -103,7 +103,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas2:5",
     "effect": "spell_kill_maxhp",
     "ability": "Уничтожает вражеское существо с наибольшей жизнью"
   },
@@ -115,7 +115,7 @@
     "type": "creature",
     "attack": 0,
     "health": 40,
-    "imageRes": "",
+    "imageRes": "atlas1:13",
     "effect": "turn_plus:Air:1;ent_dmg_enemy:6;dynamic_attack",
     "ability": "Атака равна силе Воздуха владельца; +1 к силе Воздуха каждый ход; при входе наносит 6 повреждений противнику"
   },
@@ -127,7 +127,7 @@
     "type": "creature",
     "attack": 5,
     "health": 18,
-    "imageRes": "",
+    "imageRes": "atlas2:6",
     "effect": "attack_all;turn_minus:Air:1",
     "ability": "Атакует всех врагов; -1 к силе Воздуха владельца каждый ход"
   },
@@ -139,7 +139,7 @@
     "type": "creature",
     "attack": 6,
     "health": 40,
-    "imageRes": "",
+    "imageRes": "atlas2:19",
     "effect": "ent_heal_own_creatures",
     "ability": "При входе полностью исцеляет всех существ владельца"
   },
@@ -151,7 +151,7 @@
     "type": "creature",
     "attack": 8,
     "health": 45,
-    "imageRes": "",
+    "imageRes": "atlas1:20",
     "effect": "ent_dmg_enemy:15",
     "ability": "При входе наносит 15 повреждений противнику"
   },
@@ -163,7 +163,7 @@
     "type": "creature",
     "attack": 3,
     "health": 12,
-    "imageRes": "",
+    "imageRes": "atlas3:12",
     "effect": "ent_dmg_owner:1",
     "ability": "При входе наносит 1 повреждение владельцу"
   },
@@ -175,7 +175,7 @@
     "type": "creature",
     "attack": 2,
     "health": 13,
-    "imageRes": "",
+    "imageRes": "atlas2:23",
     "effect": "turn_heal_owner:2",
     "ability": "Восстанавливает 2 жизни владельцу каждый ход"
   },
@@ -187,7 +187,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:16",
     "effect": "spell_dmg_enemy_flat:2;spell_minus_all_enemy:1",
     "ability": "Наносит 2 повреждения противнику и уменьшает на 1 силу всех его магий"
   },
@@ -199,7 +199,7 @@
     "type": "creature",
     "attack": 2,
     "health": 16,
-    "imageRes": "",
+    "imageRes": "atlas2:0",
     "effect": "death_plus_power:Death:1",
     "ability": "Когда умирает любое существо, увеличивает силу Смерти владельца на 1"
   },
@@ -211,7 +211,7 @@
     "type": "creature",
     "attack": 2,
     "health": 15,
-    "imageRes": "",
+    "imageRes": "atlas2:24",
     "effect": "turn_plus:Fire:1",
     "ability": "+1 к силе Огня владельца каждый ход"
   },
@@ -223,7 +223,7 @@
     "type": "creature",
     "attack": 3,
     "health": 15,
-    "imageRes": "",
+    "imageRes": "atlas1:11",
     "effect": "ent_minus_all_enemy:1",
     "ability": "При входе уменьшает на 1 силу всех магий противника"
   },
@@ -235,7 +235,7 @@
     "type": "creature",
     "attack": 4,
     "health": 16,
-    "imageRes": "",
+    "imageRes": "atlas3:23",
     "effect": "ent_dmg_enemy:8",
     "ability": "При входе наносит 8 повреждений противнику"
   },
@@ -247,7 +247,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:20",
     "effect": "spell_drain:Death:5",
     "ability": "Маг вытягивает (сила Смерти/2+5) жизней из противника"
   },
@@ -259,7 +259,7 @@
     "type": "creature",
     "attack": 0,
     "health": 50,
-    "imageRes": "",
+    "imageRes": "atlas3:10",
     "effect": "death_heal_owner:3",
     "ability": "Когда умирает любое существо, владелец получает 3 жизни"
   },
@@ -271,7 +271,7 @@
     "type": "creature",
     "attack": 6,
     "health": 30,
-    "imageRes": "",
+    "imageRes": "atlas3:11",
     "effect": "ent_dmg_enemy_both:4",
     "ability": "При входе наносит 4 повреждения противнику и всем его существам"
   },
@@ -283,7 +283,7 @@
     "type": "creature",
     "attack": 8,
     "health": 30,
-    "imageRes": "",
+    "imageRes": "atlas1:0",
     "effect": "lifesteal_half",
     "ability": "Восстанавливает 1 жизнь за каждые 2 повреждения, им нанесённые"
   },
@@ -295,7 +295,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:22",
     "effect": "spell_kill_all_creatures;spell_heal_owner_per_creature:3",
     "ability": "Уничтожает всех существ; маг получает 3 жизни за каждое"
   },
@@ -307,7 +307,7 @@
     "type": "creature",
     "attack": 13,
     "health": 75,
-    "imageRes": "",
+    "imageRes": "atlas1:9",
     "effect": "ent_minus_all_owner:1",
     "ability": "При входе уменьшает на 1 силу всех магий владельца"
   },
@@ -319,7 +319,7 @@
     "type": "creature",
     "attack": 1,
     "health": 10,
-    "imageRes": "",
+    "imageRes": "atlas3:24",
     "effect": "turn_heal_owner:2",
     "ability": "Лечит 2 жизни владельцу каждый ход"
   },
@@ -331,7 +331,7 @@
     "type": "creature",
     "attack": 1,
     "health": 8,
-    "imageRes": "",
+    "imageRes": "atlas2:16",
     "effect": "dmg_reduce_owner_flat:1",
     "ability": "Уменьшает на 1 все повреждения больше 1, наносимые владельцу и его существам"
   },
@@ -343,7 +343,7 @@
     "type": "creature",
     "attack": 1,
     "health": 16,
-    "imageRes": "",
+    "imageRes": "atlas2:17",
     "effect": "attack_all",
     "ability": "Атакует всех врагов"
   },
@@ -355,7 +355,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas2:18",
     "effect": "spell_heal_owner_creatures:5",
     "ability": "Лечит 5 жизней магу и всем его существам"
   },
@@ -367,7 +367,7 @@
     "type": "creature",
     "attack": 1,
     "health": 14,
-    "imageRes": "",
+    "imageRes": "atlas3:5",
     "effect": "turn_plus:Earth:2",
     "ability": "+2 к силе Земли владельца каждый ход"
   },
@@ -379,7 +379,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:4",
     "effect": "spell_heal_owner_mult:Earth:2",
     "ability": "Маг получает (сила Земли × 2) жизней"
   },
@@ -391,7 +391,7 @@
     "type": "creature",
     "attack": 5,
     "health": 16,
-    "imageRes": "",
+    "imageRes": "atlas2:14",
     "effect": "turn_plus:Death:2;turn_minus:Earth:1",
     "ability": "+2 к силе Смерти владельца каждый ход; -1 к силе Земли владельца каждый ход"
   },
@@ -403,7 +403,7 @@
     "type": "creature",
     "attack": 5,
     "health": 24,
-    "imageRes": "",
+    "imageRes": "atlas1:16",
     "effect": "turn_heal_self:3",
     "ability": "Восстанавливает 3 жизни себе каждый ход"
   },
@@ -415,7 +415,7 @@
     "type": "creature",
     "attack": 1,
     "health": 24,
-    "imageRes": "",
+    "imageRes": "atlas1:24",
     "effect": "turn_heal_owner:2;turn_heal_own_creatures:2",
     "ability": "Лечит 2 жизни владельцу и всем его существам каждый ход"
   },
@@ -427,7 +427,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas1:19",
     "effect": "spell_meteor",
     "ability": "Наносит 20 повреждений всем существам; если сила Земли больше 11 — своих не бьёт"
   },
@@ -439,7 +439,7 @@
     "type": "creature",
     "attack": 0,
     "health": 60,
-    "imageRes": "",
+    "imageRes": "atlas2:12",
     "effect": "turn_plus:Earth:1;dynamic_attack",
     "ability": "Атака равна силе Земли владельца; +1 к силе Земли каждый ход"
   },
@@ -451,7 +451,7 @@
     "type": "creature",
     "attack": 3,
     "health": 40,
-    "imageRes": "",
+    "imageRes": "atlas2:22",
     "effect": "attack_all;turn_heal_self:4",
     "ability": "Атакует всех врагов; восстанавливает 4 жизни себе каждый ход"
   },
@@ -463,7 +463,7 @@
     "type": "creature",
     "attack": 10,
     "health": 60,
-    "imageRes": "",
+    "imageRes": "atlas2:13",
     "effect": "ent_dmg_maxhp_enemy:18",
     "ability": "При входе наносит 18 повреждений вражескому существу с самым большим количеством жизни"
   },
@@ -475,7 +475,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas1:5",
     "effect": "spell_dmg_enemy_creatures:3",
     "ability": "Наносит 3 повреждения всем враждебным существам"
   },
@@ -487,7 +487,7 @@
     "type": "creature",
     "attack": 4,
     "health": 12,
-    "imageRes": "",
+    "imageRes": "atlas3:1",
     "effect": "ent_dmg_owner_if_lt:Earth:6:4",
     "ability": "При входе, если сила Земли владельца меньше 6 — наносит ему 4 повреждения"
   },
@@ -499,7 +499,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:6",
     "effect": "spell_plus_power_owner:Fire:5;spell_minus_power_enemy:Water:1",
     "ability": "+5 к силе Огня мага (+2 с учётом уровня); -1 к силе Воды противника"
   },
@@ -511,7 +511,7 @@
     "type": "creature",
     "attack": 0,
     "health": 20,
-    "imageRes": "",
+    "imageRes": "atlas3:15",
     "effect": "ent_dmg_enemy_both:3",
     "ability": "При входе наносит 3 повреждения противнику и его существам"
   },
@@ -523,7 +523,7 @@
     "type": "creature",
     "attack": 4,
     "health": 15,
-    "imageRes": "",
+    "imageRes": "atlas2:21",
     "effect": "ent_minus_power_enemy:Earth:2",
     "ability": "При входе уменьшает на 2 силу Земли противника"
   },
@@ -535,7 +535,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas1:6",
     "effect": "spell_dmg_enemy_creatures_dyn:Fire:2:4",
     "ability": "Наносит (сила Огня/2+4) повреждений всем враждебным существам"
   },
@@ -547,7 +547,7 @@
     "type": "creature",
     "attack": 2,
     "health": 24,
-    "imageRes": "",
+    "imageRes": "atlas1:7",
     "effect": "attack_all;turn_minus:Fire:1",
     "ability": "Атакует всех врагов; -1 к силе Огня каждый ход"
   },
@@ -559,7 +559,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas1:3",
     "effect": "spell_dmg_enemy_both_dyn:Fire:2:4",
     "ability": "Наносит (сила Огня/2+4) повреждений противнику и его существам"
   },
@@ -571,7 +571,7 @@
     "type": "creature",
     "attack": 6,
     "health": 20,
-    "imageRes": "",
+    "imageRes": "atlas3:17",
     "effect": "aura_attack_pct:50",
     "ability": "Увеличивает на 50% атаку всех других существ владельца"
   },
@@ -583,7 +583,7 @@
     "type": "creature",
     "attack": 0,
     "health": 40,
-    "imageRes": "",
+    "imageRes": "atlas1:8",
     "effect": "turn_plus:Fire:1;ent_dmg_enemy_both:2;dynamic_attack",
     "ability": "Атака равна силе Огня владельца; +1 к силе Огня каждый ход; при входе наносит 2 повреждения противнику и его существам"
   },
@@ -595,7 +595,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:9",
     "effect": "spell_armageddon:Fire:5",
     "ability": "Наносит (сила Огня+5) повреждений противнику и всем существам"
   },
@@ -607,7 +607,7 @@
     "type": "creature",
     "attack": 8,
     "health": 40,
-    "imageRes": "",
+    "imageRes": "atlas1:1",
     "effect": "aura_spell_pct:50",
     "ability": "Увеличивает на 50% силу повреждений, наносимых заклинаниями владельца"
   },
@@ -619,7 +619,7 @@
     "type": "creature",
     "attack": 8,
     "health": 30,
-    "imageRes": "",
+    "imageRes": "atlas3:19",
     "effect": "ent_dmg_enemy_creatures:10",
     "ability": "При входе наносит 10 повреждений всем существам противника"
   },
@@ -631,7 +631,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:13",
     "effect": "spell_heal_owner_dyn:Water:3",
     "ability": "Маг получает (сила Воды/2+3) жизней"
   },
@@ -643,7 +643,7 @@
     "type": "creature",
     "attack": 2,
     "health": 10,
-    "imageRes": "",
+    "imageRes": "atlas1:18",
     "effect": "ent_plus_power_owner:Earth:1",
     "ability": "При входе увеличивает на 1 силу Земли владельца"
   },
@@ -655,7 +655,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas3:18",
     "effect": "spell_dmg_equal_attack",
     "ability": "Наносит по каждому существу противника повреждения, равные атаке этого существа"
   },
@@ -667,7 +667,7 @@
     "type": "creature",
     "attack": 5,
     "health": 18,
-    "imageRes": "",
+    "imageRes": "atlas1:10",
     "effect": "turn_dmg_owner_if_lt_enemy:Water:2",
     "ability": "Каждый ход наносит 2 повреждения владельцу, если его сила Воды меньше силы Воды врага"
   },
@@ -679,7 +679,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas2:8",
     "effect": "spell_dmg_enemy_dyn:Water:3",
     "ability": "Наносит (сила Воды+3) повреждений противнику"
   },
@@ -691,7 +691,7 @@
     "type": "creature",
     "attack": 3,
     "health": 15,
-    "imageRes": "",
+    "imageRes": "atlas1:12",
     "effect": "dmg_reduce_owner_pct:50",
     "ability": "Уменьшает на 50% все повреждения, наносимые владельцу"
   },
@@ -703,7 +703,7 @@
     "type": "creature",
     "attack": 5,
     "health": 24,
-    "imageRes": "",
+    "imageRes": "atlas1:15",
     "effect": "ent_dmg_enemy:5",
     "ability": "При входе наносит 5 повреждений противнику"
   },
@@ -715,7 +715,7 @@
     "type": "spell",
     "attack": 0,
     "health": 0,
-    "imageRes": "",
+    "imageRes": "atlas2:20",
     "effect": "spell_dmg_all_creatures:15;spell_minus_all_enemy:1",
     "ability": "Наносит 15 повреждений всем существам; уменьшает на 1 силу всех магий противника"
   },
@@ -727,7 +727,7 @@
     "type": "creature",
     "attack": 4,
     "health": 30,
-    "imageRes": "",
+    "imageRes": "atlas2:9",
     "effect": "turn_plus:Water:1;turn_minus_power_enemy:Water:1",
     "ability": "+1 к силе Воды владельца каждый ход; -1 к силе Воды противника каждый ход"
   },
@@ -739,7 +739,7 @@
     "type": "creature",
     "attack": 0,
     "health": 40,
-    "imageRes": "",
+    "imageRes": "atlas2:4",
     "effect": "turn_plus:Water:1;ent_heal_owner:8;dynamic_attack",
     "ability": "Атака равна силе Воды владельца; +1 к силе Воды каждый ход; при входе лечит владельцу 8 жизней"
   },
@@ -751,7 +751,7 @@
     "type": "creature",
     "attack": 2,
     "health": 24,
-    "imageRes": "",
+    "imageRes": "atlas1:21",
     "effect": "turn_plus_all_owner:1",
     "ability": "+1 к силе всех магий владельца каждый ход"
   },
@@ -763,7 +763,7 @@
     "type": "creature",
     "attack": 1,
     "health": 15,
-    "imageRes": "",
+    "imageRes": "atlas1:17",
     "effect": "turn_minus_all_enemy:1",
     "ability": "-1 к силе всех магий противника каждый ход"
   },
@@ -775,7 +775,7 @@
     "type": "creature",
     "attack": 10,
     "health": 80,
-    "imageRes": "",
+    "imageRes": "atlas1:14",
     "effect": "turn_plus:Water:1;turn_minus:Fire:1",
     "ability": "+1 к силе Воды владельца каждый ход; -1 к силе Огня владельца каждый ход"
   }

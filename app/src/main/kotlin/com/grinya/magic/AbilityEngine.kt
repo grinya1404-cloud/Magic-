@@ -15,10 +15,10 @@ class AbilityEngine(
     private var ownerCtx = true // чьи формулы считаем
 
     private fun tokens(effect: String): List<List<String>> =
-        effect.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map { it.split(":") }
+    effect.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map { it.split(":") }
 
     private fun values(effect: String, name: String): List<Int> =
-        tokens(effect).filter { it[0] == name }.mapNotNull { it.getOrNull(1)?.toIntOrNull() }
+    tokens(effect).filter { it[0] == name }.mapNotNull { it.getOrNull(1)?.toIntOrNull() }
 
     private fun ru(element: String) = when (element) {
         "Fire" -> "Огонь"; "Water" -> "Вода"; "Air" -> "Воздух"
@@ -28,15 +28,24 @@ class AbilityEngine(
     private fun side(isPlayer: Boolean) = if (isPlayer) "игрока" else "ИИ"
 
     private fun ownSlots(isPlayer: Boolean) =
-        (if (isPlayer) 0..4 else 5..9).filter { field.cardAt(it) != null }
+    (if (isPlayer) 0..4 else 5..9).filter { field.cardAt(it) != null }
 
     private fun enemySlots(isPlayer: Boolean) =
-        (if (isPlayer) 5..9 else 0..4).filter { field.cardAt(it) != null }
+    (if (isPlayer) 5..9 else 0..4).filter { field.cardAt(it) != null }
 
     private fun powerOf(isPlayer: Boolean, elem: String) = powersOf(isPlayer)[elem] ?: 0
 
+    private fun hasToken(effect: String, name: String): Boolean =
+    tokens(effect).any { it[0] == name }
+
+    // Атака существа с учётом dynamic_attack — элементали бьют текущей силой стихии
+    private fun attackOf(card: CardModel, ownerIsPlayer: Boolean): Int =
+    if (hasToken(card.effect, "dynamic_attack"))
+    powersOf(ownerIsPlayer)[card.element] ?: 0
+    else card.attack
+
     private fun maxHpEnemySlot(isPlayer: Boolean): Int? =
-        enemySlots(isPlayer).maxByOrNull { field.cardAt(it)?.health ?: 0 }
+    enemySlots(isPlayer).maxByOrNull { field.cardAt(it)?.health ?: 0 }
 
     // Централизованное изменение силы: лог со старым и новым значением
     private fun addPower(isPlayer: Boolean, element: String, delta: Int, src: String) {
@@ -52,11 +61,11 @@ class AbilityEngine(
     // Ауры заклинаний: Фея (+1 плоско), Дракон (+50%)
     private fun boost(v: Int, isPlayer: Boolean): Int {
         val flat = ownSlots(isPlayer)
-            .mapNotNull { field.cardAt(it) }
-            .sumOf { values(it.effect, "aura_spell_dmg").sum() }
+        .mapNotNull { field.cardAt(it) }
+        .sumOf { values(it.effect, "aura_spell_dmg").sum() }
         val pct = ownSlots(isPlayer)
-            .mapNotNull { field.cardAt(it) }
-            .sumOf { values(it.effect, "aura_spell_pct").sum() }
+        .mapNotNull { field.cardAt(it) }
+        .sumOf { values(it.effect, "aura_spell_pct").sum() }
         var r = v + flat
         if (pct > 0) r = r * (100 + pct) / 100
         if (r != v) onLog("Аура заклинаний: $v → $r")
@@ -73,7 +82,7 @@ class AbilityEngine(
 
     // [токен, elem, b] → сила/2 + b
     private fun halfPlus(p: List<String>): Int =
-        (powerOf(ownerCtx, p[1]) / 2) + (p.getOrNull(2)?.toIntOrNull() ?: 0)
+    (powerOf(ownerCtx, p[1]) / 2) + (p.getOrNull(2)?.toIntOrNull() ?: 0)
 
     private fun n(s: String) = s.toInt()
 
@@ -129,9 +138,9 @@ class AbilityEngine(
                     onLog("«${card.name}» входит: полное исцеление существ ${side(isPlayer)}")
                 }
                 "ent_minus_all_enemy" ->
-                    ALL.forEach { addPower(!isPlayer, it, -n(t[1]), card.name) }
+                ALL.forEach { addPower(!isPlayer, it, -n(t[1]), card.name) }
                 "ent_minus_all_owner" ->
-                    ALL.forEach { addPower(isPlayer, it, -n(t[1]), card.name) }
+                ALL.forEach { addPower(isPlayer, it, -n(t[1]), card.name) }
                 "ent_minus_power_enemy" -> addPower(!isPlayer, t[1], -n(t[2]), card.name)
                 "ent_plus_power_owner" -> addPower(isPlayer, t[1], n(t[2]), card.name)
             }
@@ -151,9 +160,9 @@ class AbilityEngine(
                     "turn_plus" -> addPower(isPlayer, t[1], n(t[2]), card.name)
                     "turn_minus" -> addPower(isPlayer, t[1], -n(t[2]), card.name)
                     "turn_plus_all_owner" ->
-                        ALL.forEach { addPower(isPlayer, it, n(t[1]), card.name) }
+                    ALL.forEach { addPower(isPlayer, it, n(t[1]), card.name) }
                     "turn_minus_all_enemy" ->
-                        ALL.forEach { addPower(!isPlayer, it, -n(t[1]), card.name) }
+                    ALL.forEach { addPower(!isPlayer, it, -n(t[1]), card.name) }
                     "turn_minus_power_enemy" -> addPower(!isPlayer, t[1], -n(t[2]), card.name)
                     "turn_heal_owner" -> {
                         changeLife(isPlayer, n(t[1]))
@@ -264,8 +273,8 @@ class AbilityEngine(
                     if (!spare) ownSlots(isPlayer).forEach { damageCreature(it, v) }
                     onLog(
                         "«${card.name}»: $v повреждений всем существам" +
-                                if (spare) " (свои не тронуты, ${ru("Earth")} > 11)"
-                                else " (и своим, ${ru("Earth")} ≤ 11)"
+                        if (spare) " (свои не тронуты, ${ru("Earth")} > 11)"
+                        else " (и своим, ${ru("Earth")} ≤ 11)"
                     )
                     applied = true
                 }
@@ -326,7 +335,7 @@ class AbilityEngine(
                 }
                 "spell_hypnosis" -> {
                     val top = enemySlots(isPlayer).mapNotNull { field.cardAt(it) }
-                        .sortedByDescending { it.attack }.take(2)
+                    .sortedByDescending { it.attack }.take(2)
                     val dmg = top.sumOf { it.attack }
                     if (dmg > 0) {
                         changeLife(!isPlayer, -dmg)
@@ -334,6 +343,8 @@ class AbilityEngine(
                         applied = true
                     }
                 }
+                
+
                 "spell_plus_power_owner" -> addPower(isPlayer, t[1], n(t[2]), card.name)
                 "spell_minus_power_enemy" -> addPower(!isPlayer, t[1], -n(t[2]), card.name)
                 "spell_minus_all_enemy" -> ALL.forEach { addPower(!isPlayer, it, -n(t[1]), card.name) }
@@ -351,10 +362,23 @@ class AbilityEngine(
         "spell_meteor", "spell_armageddon"
     )
 
+    // Можно ли навести это заклинание на существо в слоте
     fun canTarget(card: CardModel, slotIndex: Int): Boolean {
-        val names = tokens(card.effect).map { it[0] }
-        return if (slotIndex >= 5) names.any { it in TARGET_ENEMY }
-        else names.any { it == "spell_heal_owner_creatures" }
+        field.cardAt(slotIndex) ?: return false
+        val enemyTarget = slotIndex >= 5
+        val enemyEffects = setOf(
+            "spell_dmg_enemy_creatures", "spell_dmg_enemy_creatures_dyn",
+            "spell_dmg_enemy_both_dyn", "spell_dmg_all_creatures",
+            "spell_dmg_equal_attack", "spell_meteor", "spell_armageddon",
+            "spell_kill_maxhp"
+        )
+        return tokens(card.effect).any {
+            when {
+                it[0] in enemyEffects -> enemyTarget
+                it[0] == "spell_heal_owner_creatures" -> !enemyTarget // лечим только своих
+                else -> false // остальные эффекты не бывают направленными
+            }
+        }
     }
 
     // Прицельный каст: эффект только на выбранное существо
@@ -412,6 +436,8 @@ class AbilityEngine(
                     onLog("«${card.name}» → «$targetName»: +${n(t[1])} жизней")
                     applied = true
                 }
+           
+
             }
         }
         if (applied) onLog("Срабатывает «${card.name}»")
