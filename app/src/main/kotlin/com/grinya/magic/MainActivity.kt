@@ -144,7 +144,7 @@ class MainActivity : AppCompatActivity() {
             onCardInfo = { card -> showCardInfo(card) }
         )
 
-        val base = CardRepository(resources, packageName).loadAll()
+        val base = CardRepository(this).loadAll()
         handCards.addAll(base.map { it.clone() })
         aiHand.addAll(base.map { it.clone() })
         // for (e in ELEMENTS) aiPoints[e] = 20

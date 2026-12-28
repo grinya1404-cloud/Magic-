@@ -1,12 +1,10 @@
 package com.grinya.magic
 
-import android.content.res.Resources
+import android.content.Context
 import org.json.JSONArray
+import java.io.File
 
-class CardRepository(
-    private val resources: Resources,
-    private val packageName: String
-) {
+class CardRepository(private val context: Context) {
 
     fun loadAll(): List<CardModel> {
         val list = mutableListOf<CardModel>()
@@ -40,16 +38,26 @@ class CardRepository(
     }
 
     private fun readCardsJson(): String? {
-        // 1) пробуем res/raw/cards.json
-        val rawId = resources.getIdentifier("cards", "raw", packageName)
-        if (rawId != 0) {
+        // 1) Редакторская копия — приоритетнее всего.
+        //    Появляется после первого сохранения в CardEditorActivity.
+        val edited = File(context.filesDir, "cards.json")
+        if (edited.exists()) {
             return try {
-                resources.openRawResource(rawId).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                edited.readText(Charsets.UTF_8)
             } catch (e: Exception) { null }
         }
-        // 2) пробуем assets/cards.json
+        // 2) Встроенная колода res/raw/cards.json
+        val rawId = context.resources.getIdentifier("cards", "raw", context.packageName)
+        if (rawId != 0) {
+            return try {
+                context.resources.openRawResource(rawId)
+                    .bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (e: Exception) { null }
+        }
+        // 3) assets/cards.json — запасной вариант
         return try {
-            resources.assets.open("cards.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            context.assets.open("cards.json")
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
         } catch (e: Exception) { null }
     }
 }

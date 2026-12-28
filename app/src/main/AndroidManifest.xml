@@ -27,6 +27,10 @@
             android:name=".SettingsActivity"
             android:label="Настройки"
             android:exported="false" />
+        <activity
+            android:name=".CardEditorActivity"
+            android:label="Редактор карт"
+            android:exported="false" />
 
 
     </application>

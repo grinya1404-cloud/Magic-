@@ -21,8 +21,9 @@ class MainMenuActivity : Activity() {
             Toast.makeText(this, "Редактор колод — в разработке", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnCardEditor).setOnClickListener {
-            Toast.makeText(this, "Редактор карт — в разработке", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, CardEditorActivity::class.java))
         }
+
         findViewById<Button>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
